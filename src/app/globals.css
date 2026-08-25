@@ -372,8 +372,8 @@ button {
 .main-content {
   flex: 1;
   min-width: 0;
-  max-width: 1440px;
-  padding: 0 48px 280px;
+  width: 100%;
+  padding: 0 48px 92px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState, useEffect } from "react";
 import {
   FileCheck2,
   FileText,
@@ -16,24 +16,34 @@ import { Footer } from "./Footer";
 import type { View } from "./types";
 import { Icon } from "./ui";
 function EpfoApp() {
-  const active = useSyncExternalStore(
-    (onStoreChange) => {
-      window.addEventListener("popstate", onStoreChange);
-      window.addEventListener("hashchange", onStoreChange);
-      return () => {
-        window.removeEventListener("popstate", onStoreChange);
-        window.removeEventListener("hashchange", onStoreChange);
-      };
-    },
-    viewFromHash,
-    () => "dashboard" as View,
-  );
+  const [active, setActive] = useState<View>("dashboard");
+
+  useEffect(() => {
+    const initialView = viewFromHash();
+    if (initialView !== "dashboard") {
+      setActive(initialView);
+    }
+
+    const handleHashChange = () => {
+      setActive(viewFromHash());
+    };
+
+    window.addEventListener("popstate", handleHashChange);
+    window.addEventListener("hashchange", handleHashChange);
+    return () => {
+      window.removeEventListener("popstate", handleHashChange);
+      window.removeEventListener("hashchange", handleHashChange);
+    };
+  }, []);
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(3);
   const isDashboard = active === "dashboard";
   const navigate = (view: View) => {
-    window.history.pushState({ view }, "", `#${view}`);
-    window.dispatchEvent(new PopStateEvent("popstate", { state: { view } }));
+    setActive(view);
+    if (typeof window !== "undefined") {
+      window.history.pushState({ view }, "", `#${view}`);
+    }
   };
   return (
     <div className="app-shell">

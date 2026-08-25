@@ -109,7 +109,7 @@ export function AppHeader({
           aria-label="Profile"
           onClick={() => onNavigate("profile")}
         >
-          PS
+          PV
         </button>
       </div>
       {searchOpen && (
@@ -258,10 +258,10 @@ export function Sidebar({
           close();
         }}
       >
-        <div className="member-avatar">PS</div>
+        <div className="member-avatar">PV</div>
         <div>
           <span>Welcome back</span>
-          <strong>Pranav Sharma</strong>
+          <strong>Pranav Varshney</strong>
         </div>
         <ChevronRight size={16} />
       </button>

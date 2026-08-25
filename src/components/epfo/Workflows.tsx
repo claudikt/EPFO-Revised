@@ -385,9 +385,9 @@ function DataView({
             </Button>
           </div>
           <div className="profile-banner">
-            <div className="profile-large-avatar">PS</div>
+            <div className="profile-large-avatar">PV</div>
             <div>
-              <strong>Pranav Sharma</strong>
+              <strong>Pranav Varshney</strong>
               <p>UAN ending in 4821 · Member since 2016</p>
             </div>
             <span className="status-line">
