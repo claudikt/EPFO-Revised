@@ -6,24 +6,45 @@ import {
   Check,
   ChevronRight,
   Download,
+  FileCheck2,
   Fingerprint,
   IndianRupee,
   MoreHorizontal,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   X,
 } from "lucide-react";
-import { activities } from "./data";
+import { useDashboardData } from "@/hooks/useApiData";
 import type { View } from "./types";
 import { Icon, StatCard } from "./ui";
-function Readiness({ setActive }: { setActive?: (view: View) => void }) {
+import { DashboardSkeleton } from "./Skeletons";
+
+function Readiness({
+  score = 82,
+  maxScore = 100,
+  statusLabel = "On track",
+  projectedCorpus = "₹1.8 Cr",
+  currentCorpus = "₹12,84,620",
+  targetCorpus = "₹1,80,00,000",
+  retirementAge = 58,
+  setActive,
+}: {
+  score?: number;
+  maxScore?: number;
+  statusLabel?: string;
+  projectedCorpus?: string;
+  currentCorpus?: string;
+  targetCorpus?: string;
+  retirementAge?: number;
+  setActive?: (view: View) => void;
+}) {
   const openProjection = () => {
     if (setActive) setActive("pension");
-    else
-      Array.from(document.querySelectorAll<HTMLButtonElement>(".nav-item"))
-        .find((button) => button.textContent?.includes("Pension"))
-        ?.click();
   };
+
+  const percentage = Math.round((score / maxScore) * 100);
+
   return (
     <section className="readiness panel">
       <div className="section-heading">
@@ -40,19 +61,24 @@ function Readiness({ setActive }: { setActive?: (view: View) => void }) {
         </button>
       </div>
       <div className="readiness-content">
-        <div className="score-ring">
+        <div
+          className="score-ring"
+          style={{
+            background: `conic-gradient(var(--teal) 0 ${percentage}%, #e4efed ${percentage}% 100%)`,
+          }}
+        >
           <div>
-            <strong>82</strong>
-            <span>/100</span>
+            <strong>{score}</strong>
+            <span>/{maxScore}</span>
           </div>
         </div>
         <div className="readiness-copy">
           <div className="score-label">
-            <span className="score-bullet" /> On track
+            <span className="score-bullet" /> {statusLabel}
           </div>
           <p>
             At your current contribution levels, your corpus may reach{" "}
-            <strong>₹1.8 Cr</strong> by retirement.
+            <strong>{projectedCorpus}</strong> by retirement.
           </p>
           <button className="text-link" onClick={openProjection}>
             See projection <ArrowUpRight size={15} />
@@ -62,23 +88,43 @@ function Readiness({ setActive }: { setActive?: (view: View) => void }) {
       <div className="readiness-metrics">
         <div>
           <span>Current corpus</span>
-          <strong>₹12,84,620</strong>
+          <strong>{currentCorpus}</strong>
         </div>
         <div>
           <span>Target corpus</span>
-          <strong>₹1,80,00,000</strong>
+          <strong>{targetCorpus}</strong>
         </div>
         <div>
           <span>Retirement age</span>
-          <strong>58 years</strong>
+          <strong>{retirementAge} years</strong>
         </div>
       </div>
     </section>
   );
 }
 
-function ContributionChart() {
-  const values = [38, 50, 44, 61, 57, 70, 66, 78, 73, 83, 77, 91];
+function ContributionChart({
+  points = [],
+}: {
+  points?: { month: string; amount: number }[];
+}) {
+  const defaultPoints = [
+    { month: "Sep", amount: 38 },
+    { month: "Oct", amount: 50 },
+    { month: "Nov", amount: 44 },
+    { month: "Dec", amount: 61 },
+    { month: "Jan", amount: 57 },
+    { month: "Feb", amount: 70 },
+    { month: "Mar", amount: 66 },
+    { month: "Apr", amount: 78 },
+    { month: "May", amount: 73 },
+    { month: "Jun", amount: 83 },
+    { month: "Jul", amount: 77 },
+    { month: "Aug", amount: 91 },
+  ];
+
+  const chartPoints = points.length > 0 ? points : defaultPoints;
+
   return (
     <div className="chart-wrap">
       <div className="chart-y">
@@ -118,29 +164,16 @@ function ContributionChart() {
             strokeLinecap="round"
           />
         </svg>
-        {values.map((v, i) => (
+        {chartPoints.map((item, i) => (
           <span
             className="chart-point"
-            style={{ left: `${i * 9.1 + 1}%`, bottom: `${v / 1.15}%` }}
-            key={i}
+            style={{ left: `${i * 9.1 + 1}%`, bottom: `${item.amount / 1.15}%` }}
+            key={item.month}
           />
         ))}
         <div className="chart-months">
-          {[
-            "Sep",
-            "Oct",
-            "Nov",
-            "Dec",
-            "Jan",
-            "Feb",
-            "Mar",
-            "Apr",
-            "May",
-            "Jun",
-            "Jul",
-            "Aug",
-          ].map((month) => (
-            <span key={month}>{month}</span>
+          {chartPoints.map((item) => (
+            <span key={item.month}>{item.month}</span>
           ))}
         </div>
       </div>
@@ -149,30 +182,77 @@ function ContributionChart() {
 }
 
 export function Dashboard({ setActive }: { setActive: (view: View) => void }) {
+  const { data, loading, error, refetch } = useDashboardData();
+
+  if (loading) {
+    return <DashboardSkeleton />;
+  }
+
+  if (error || !data) {
+    return (
+      <div className="panel" style={{ padding: "40px", textAlign: "center" }}>
+        <h3>Unable to load dashboard data</h3>
+        <p style={{ color: "var(--muted)", margin: "10px 0 20px" }}>
+          {error || "An error occurred while communicating with the backend."}
+        </p>
+        <button
+          className="text-link"
+          style={{ display: "inline-flex", gap: "6px", alignItems: "center" }}
+          onClick={() => refetch()}
+        >
+          <RefreshCw size={16} /> Try again
+        </button>
+      </div>
+    );
+  }
+
+  const {
+    user,
+    totalBalance,
+    lastUpdated,
+    lastLogin,
+    memberAccountsCount,
+    stats,
+    readiness,
+    contributionsTrend,
+    timeline,
+    recentActivities,
+    insight,
+  } = data;
+
+  const iconMap: Record<string, React.ElementType> = {
+    FileCheck2,
+    IndianRupee,
+    BriefcaseBusiness,
+    Fingerprint,
+    Download,
+  };
+
   return (
     <>
       <div className="welcome-row">
         <div>
           <p className="greeting">
-            Good morning, Pranav <span>✦</span>
+            Good morning, {user.name.split(" ")[0]} <span>✦</span>
           </p>
           <p className="muted">Here is your financial security overview.</p>
         </div>
-        <div className="last-login">Last login: 08 Aug 2024, 09:41 AM</div>
+        <div className="last-login">Last login: {lastLogin}</div>
       </div>
       <section className="hero-balance">
         <div className="hero-copy">
           <div className="balance-eyebrow">
             <span className="live-dot" /> Total PF balance{" "}
             <span className="verified">
-              <Check size={12} /> Updated today
+              <Check size={12} /> Updated {lastUpdated}
             </span>
           </div>
           <div className="balance-value">
-            ₹12,84,620<span>.00</span>
+            {totalBalance.split(".")[0]}
+            <span>.{totalBalance.split(".")[1] || "00"}</span>
           </div>
           <div className="balance-sub">
-            Across 2 member accounts{" "}
+            Across {memberAccountsCount} member accounts{" "}
             <button className="inline-link" onClick={() => setActive("pf")}>
               View account <ChevronRight size={14} />
             </button>
@@ -192,30 +272,15 @@ export function Dashboard({ setActive }: { setActive: (view: View) => void }) {
         </div>
       </section>
       <div className="stats-grid">
-        <StatCard
-          label="Monthly growth"
-          value="₹24,850"
-          change="8.4% this month"
-          accent="teal"
-        />
-        <StatCard
-          label="Employer contribution"
-          value="₹9,000"
-          change="Received 02 Aug"
-          accent="navy"
-        />
-        <StatCard
-          label="Employee contribution"
-          value="₹9,000"
-          change="Auto-deposited"
-          accent="gold"
-        />
-        <StatCard
-          label="Pension balance"
-          value="₹4,26,180"
-          change="View pension"
-          accent="coral"
-        />
+        {stats.map((stat) => (
+          <StatCard
+            key={stat.label}
+            label={stat.label}
+            value={stat.value}
+            change={stat.change}
+            accent={stat.accent}
+          />
+        ))}
       </div>
       <section className="section-block">
         <div className="section-heading">
@@ -269,7 +334,16 @@ export function Dashboard({ setActive }: { setActive: (view: View) => void }) {
         </div>
       </section>
       <div className="dashboard-grid">
-        <Readiness />
+        <Readiness
+          score={readiness.score}
+          maxScore={readiness.maxScore}
+          statusLabel={readiness.statusLabel}
+          projectedCorpus={readiness.projectedCorpus}
+          currentCorpus={readiness.currentCorpus}
+          targetCorpus={readiness.targetCorpus}
+          retirementAge={readiness.retirementAge}
+          setActive={setActive}
+        />
         <section className="panel contributions">
           <div className="section-heading">
             <div>
@@ -285,10 +359,11 @@ export function Dashboard({ setActive }: { setActive: (view: View) => void }) {
               <i className="legend-teal" /> Total contributions
             </span>
             <strong>
-              ₹2,16,000 <small>+7% YoY</small>
+              {contributionsTrend.totalYearly}{" "}
+              <small>{contributionsTrend.yoyGrowth}</small>
             </strong>
           </div>
-          <ContributionChart />
+          <ContributionChart points={contributionsTrend.points} />
         </section>
       </div>
       <div className="bottom-grid">
@@ -303,29 +378,36 @@ export function Dashboard({ setActive }: { setActive: (view: View) => void }) {
             </button>
           </div>
           <div className="timeline">
-            <div className="timeline-item current">
-              <div className="timeline-marker">
-                <BriefcaseBusiness size={15} />
-              </div>
-              <div>
-                <div className="timeline-top">
-                  <strong>Tata Consultancy Services</strong>
-                  <span className="current-tag">Current</span>
+            {timeline.map((item) => (
+              <div
+                className={`timeline-item ${item.isCurrent ? "current" : ""}`}
+                key={item.id}
+              >
+                <div
+                  className={`timeline-marker ${
+                    item.isCurrent ? "" : "muted-marker"
+                  }`}
+                >
+                  <BriefcaseBusiness size={15} />
                 </div>
-                <p>Jun 2019 – Present · Member ID MH/BAN/45821</p>
-                <small>Balance: ₹10,42,840</small>
+                <div>
+                  <div className="timeline-top">
+                    <strong>{item.company}</strong>
+                    {item.isCurrent && (
+                      <span className="current-tag">Current</span>
+                    )}
+                  </div>
+                  <p>
+                    {item.period} · Member ID {item.memberId}
+                  </p>
+                  <small>
+                    {item.isCurrent
+                      ? `Balance: ${item.balance}`
+                      : item.details || `Balance: ${item.balance}`}
+                  </small>
+                </div>
               </div>
-            </div>
-            <div className="timeline-item">
-              <div className="timeline-marker muted-marker">
-                <BriefcaseBusiness size={15} />
-              </div>
-              <div>
-                <strong>Infosys Limited</strong>
-                <p>Jul 2016 – May 2019 · Member ID KA/BLR/23890</p>
-                <small>Transferred in Jun 2019</small>
-              </div>
-            </div>
+            ))}
           </div>
         </section>
         <section className="panel activity">
@@ -342,10 +424,13 @@ export function Dashboard({ setActive }: { setActive: (view: View) => void }) {
             </button>
           </div>
           <div className="activity-list">
-            {activities.map((activity) => (
-              <div className="activity-item" key={activity.title}>
+            {recentActivities.map((activity) => (
+              <div className="activity-item" key={activity.id}>
                 <div className={`activity-icon ${activity.tone}`}>
-                  <Icon icon={activity.icon} size={15} />
+                  <Icon
+                    icon={iconMap[activity.iconName] || FileCheck2}
+                    size={15}
+                  />
                 </div>
                 <div>
                   <strong>{activity.title}</strong>
@@ -357,21 +442,20 @@ export function Dashboard({ setActive }: { setActive: (view: View) => void }) {
           </div>
         </section>
       </div>
-      <section className="insight">
-        <div className="insight-icon">
-          <Sparkles size={20} />
-        </div>
-        <div>
-          <strong>A useful insight for you</strong>
-          <p>
-            Your employer contribution increased by 7% this month. Your savings
-            are moving in the right direction.
-          </p>
-        </div>
-        <button className="insight-close" aria-label="Dismiss insight">
-          <X size={17} />
-        </button>
-      </section>
+      {insight && (
+        <section className="insight">
+          <div className="insight-icon">
+            <Sparkles size={20} />
+          </div>
+          <div>
+            <strong>{insight.title}</strong>
+            <p>{insight.message}</p>
+          </div>
+          <button className="insight-close" aria-label="Dismiss insight">
+            <X size={17} />
+          </button>
+        </section>
+      )}
     </>
   );
 }

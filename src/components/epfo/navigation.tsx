@@ -13,6 +13,7 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+import { useUserProfile } from "@/hooks/useApiData";
 import { activities, navGroups, titles } from "./data";
 import type { View } from "./types";
 import { Icon } from "./ui";
@@ -33,6 +34,8 @@ export function AppHeader({
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const { data: user } = useUserProfile();
+
   const searchItems = Object.entries(titles).map(([view, label]) => ({
     view: view as View,
     label,
@@ -41,14 +44,17 @@ export function AppHeader({
       navGroups.flatMap((group) => group.items).find((item) => item.id === view)
         ?.icon || LayoutDashboard,
   }));
+
   const filteredItems = searchItems.filter((item) =>
     `${item.label} ${item.detail}`.toLowerCase().includes(query.toLowerCase()),
   );
+
   const closePanels = () => {
     setSearchOpen(false);
     setNotificationsOpen(false);
     setQuery("");
   };
+
   useEffect(() => {
     if (!searchOpen && !notificationsOpen) return;
     const handlePointerDown = (event: PointerEvent) => {
@@ -69,6 +75,7 @@ export function AppHeader({
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [searchOpen, notificationsOpen]);
+
   return (
     <header className="app-header">
       <button
@@ -109,7 +116,7 @@ export function AppHeader({
           aria-label="Profile"
           onClick={() => onNavigate("profile")}
         >
-          PV
+          {user?.initials || "PV"}
         </button>
       </div>
       {searchOpen && (
@@ -233,6 +240,8 @@ export function Sidebar({
   close: () => void;
   unreadCount: number;
 }) {
+  const { data: user } = useUserProfile();
+
   return (
     <aside className={`sidebar ${open ? "sidebar-open" : ""}`}>
       <div className="brand">
@@ -258,10 +267,10 @@ export function Sidebar({
           close();
         }}
       >
-        <div className="member-avatar">PV</div>
+        <div className="member-avatar">{user?.initials || "PV"}</div>
         <div>
           <span>Welcome back</span>
-          <strong>Pranav Varshney</strong>
+          <strong>{user?.name || "Pranav Varshney"}</strong>
         </div>
         <ChevronRight size={16} />
       </button>

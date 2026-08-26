@@ -18,11 +18,15 @@ export function Button({
   variant = "primary",
   onClick,
   icon,
+  disabled,
+  type = "submit",
 }: {
   children: ReactNode;
   variant?: "primary" | "secondary" | "ghost";
   onClick?: () => void;
   icon?: ElementType;
+  disabled?: boolean;
+  type?: "button" | "submit" | "reset";
 }) {
   const [clicked, setClicked] = useState(false);
   const handleClick = () => {
@@ -30,7 +34,12 @@ export function Button({
     onClick?.();
   };
   return (
-    <button className={`button button-${variant}`} onClick={handleClick}>
+    <button
+      type={type}
+      disabled={disabled}
+      className={`button button-${variant}`}
+      onClick={handleClick}
+    >
       {icon && <Icon icon={icon} size={16} />}
       {clicked ? "Done" : children}
     </button>

@@ -24,9 +24,18 @@ import {
   UserRound,
   WalletCards,
   X,
+  Loader2,
 } from "lucide-react";
+import {
+  useClaimsData,
+  useKycData,
+  useNotificationsData,
+  usePfData,
+  useUserProfile,
+} from "@/hooks/useApiData";
 import type { View } from "./types";
-import { Button, Icon, StatCard } from "./ui";
+import { Button, Icon } from "./ui";
+
 export function WorkflowView({
   view,
   setActive,
@@ -135,54 +144,17 @@ function DataView({
 }) {
   const [message, setMessage] = useState("");
   const showMessage = (nextMessage: string) => setMessage(nextMessage);
-  const accountRows = [
-    { label: "Current employer", value: "Tata Consultancy Services" },
-    { label: "Member ID", value: "MH/BAN/45821" },
-    { label: "Date of joining", value: "10 Jun 2019" },
-    { label: "Nomination", value: "Needs update" },
-  ];
-  const contributionRows = [
-    {
-      month: "July 2024",
-      employer: "₹9,000",
-      employee: "₹9,000",
-      total: "₹18,000",
-    },
-    {
-      month: "June 2024",
-      employer: "₹9,000",
-      employee: "₹9,000",
-      total: "₹18,000",
-    },
-    {
-      month: "May 2024",
-      employer: "₹8,400",
-      employee: "₹8,400",
-      total: "₹16,800",
-    },
-  ];
-  const notifications = [
-    {
-      title: "Your July contribution has arrived",
-      detail: "₹18,000 received from Tata Consultancy Services",
-      time: "Today",
-    },
-    {
-      title: "Nomination details need your attention",
-      detail: "Keep your nominee information up to date.",
-      time: "Yesterday",
-    },
-    {
-      title: "Claim approved",
-      detail: "Advance claim #EPF24071892 was approved.",
-      time: "18 Jul 2024",
-    },
-  ];
+
+  const { data: pfData, loading: pfLoading } = usePfData();
+  const { data: userData, loading: userLoading } = useUserProfile();
+  const { data: notifData, markAllRead } = useNotificationsData();
+
   const faqs = [
     "How do I update my bank account?",
     "When can I transfer my PF?",
     "How long does a claim take?",
   ];
+
   useEffect(() => {
     if (view !== "support") return;
     const input = document.querySelector<HTMLInputElement>(
@@ -200,10 +172,11 @@ function DataView({
     input?.addEventListener("input", filter);
     return () => input?.removeEventListener("input", filter);
   }, [view]);
+
   return (
     <>
       <div className="page-intro">
-        <div className="page-icon">
+        <div className="page-icon teal-bg">
           <Icon icon={config.icon} size={24} />
         </div>
         <div>
@@ -214,49 +187,43 @@ function DataView({
       </div>
       {view === "pf" && (
         <>
-          <div className="stats-grid compact-stats">
-            <StatCard
-              label="Total balance"
-              value="₹12,84,620"
-              change="Updated today"
-              accent="teal"
-            />
-            <StatCard
-              label="Available to withdraw"
-              value="₹4,26,180"
-              change="Based on eligibility"
-              accent="coral"
-            />
-          </div>
+          <section className="hero-balance flex-column gap-12">
+            <div className="eyebrow text-teal-light">Total portfolio balance</div>
+            <div className="balance-value">
+              {pfLoading ? "Loading..." : pfData?.totalBalance || "₹12,84,620.00"}
+            </div>
+            <p className="balance-sub">
+              {pfData?.accounts?.length || 2} member accounts connected to your UAN
+            </p>
+          </section>
           <section className="panel detail-panel">
             <div className="section-heading">
               <div>
-                <div className="eyebrow">Member account</div>
-                <h2>Account details</h2>
+                <div className="eyebrow">Account summary</div>
+                <h2>Member accounts</h2>
               </div>
-              <Button
-                variant="secondary"
-                icon={Download}
-                onClick={() => showMessage("Passbook download is ready.")}
-              >
-                Download passbook
-              </Button>
             </div>
-            {accountRows.map((row) => (
-              <div className="detail-row" key={row.label}>
-                <span>{row.label}</span>
-                <strong
-                  className={row.label === "Nomination" ? "pending-text" : ""}
-                >
-                  {row.value}
-                </strong>
-                {row.label === "Nomination" && (
-                  <Button variant="ghost" onClick={() => setActive("profile")}>
-                    Update
-                  </Button>
-                )}
+            {pfData?.accounts ? (
+              pfData.accounts.map((acc) => (
+                <div className="detail-row" key={acc.id}>
+                  <span>
+                    <strong>{acc.employer}</strong>
+                    <br />
+                    <small style={{ color: "var(--muted)" }}>
+                      {acc.memberId} · Joined {acc.dateOfJoining}
+                    </small>
+                  </span>
+                  <strong style={{ fontSize: "16px", color: "var(--navy)" }}>
+                    {acc.balance}
+                  </strong>
+                </div>
+              ))
+            ) : (
+              <div className="detail-row">
+                <span>Current employer</span>
+                <strong>Tata Consultancy Services</strong>
               </div>
-            ))}
+            )}
           </section>
         </>
       )}
@@ -281,14 +248,23 @@ function DataView({
             <span>Employee</span>
             <span>Total</span>
           </div>
-          {contributionRows.map((row) => (
-            <div className="table-row" key={row.month}>
-              <strong>{row.month}</strong>
-              <span>{row.employer}</span>
-              <span>{row.employee}</span>
-              <strong>{row.total}</strong>
+          {pfData?.ledger ? (
+            pfData.ledger.map((row) => (
+              <div className="table-row" key={row.month}>
+                <strong>{row.month}</strong>
+                <span>{row.employerContrib}</span>
+                <span>{row.employeeContrib}</span>
+                <strong>{row.totalContrib}</strong>
+              </div>
+            ))
+          ) : (
+            <div className="table-row">
+              <strong>July 2024</strong>
+              <span>₹9,000</span>
+              <span>₹9,000</span>
+              <strong>₹18,000</strong>
             </div>
-          ))}
+          )}
         </section>
       )}
       {view === "support" && (
@@ -346,7 +322,8 @@ function DataView({
             </div>
             <Button
               variant="ghost"
-              onClick={() => {
+              onClick={async () => {
+                await markAllRead();
                 setUnreadCount(0);
                 showMessage("All notifications marked as read.");
               }}
@@ -354,19 +331,33 @@ function DataView({
               Mark all as read
             </Button>
           </div>
-          {notifications.map((item) => (
-            <div className="notification-row" key={item.title}>
+          {notifData?.items ? (
+            notifData.items.map((item) => (
+              <div className="notification-row" key={item.id}>
+                <div className={`activity-icon ${item.read ? "navy" : "teal"}`}>
+                  <Bell size={15} />
+                </div>
+                <div>
+                  <strong>{item.title}</strong>
+                  <p>{item.detail}</p>
+                  <small>{item.time}</small>
+                </div>
+                <ChevronRight size={16} />
+              </div>
+            ))
+          ) : (
+            <div className="notification-row">
               <div className="activity-icon teal">
                 <Bell size={15} />
               </div>
               <div>
-                <strong>{item.title}</strong>
-                <p>{item.detail}</p>
-                <small>{item.time}</small>
+                <strong>Your July contribution has arrived</strong>
+                <p>₹18,000 received from Tata Consultancy Services</p>
+                <small>Today</small>
               </div>
               <ChevronRight size={16} />
             </div>
-          ))}
+          )}
         </section>
       )}
       {view === "profile" && (
@@ -385,18 +376,30 @@ function DataView({
             </Button>
           </div>
           <div className="profile-banner">
-            <div className="profile-large-avatar">PV</div>
+            <div className="profile-large-avatar">
+              {userData?.initials || "PV"}
+            </div>
             <div>
-              <strong>Pranav Varshney</strong>
-              <p>UAN ending in 4821 · Member since 2016</p>
+              <strong>{userData?.name || "Pranav Varshney"}</strong>
+              <p>
+                UAN ending in {userData?.uan?.slice(-4) || "4821"} · Member since 2016
+              </p>
             </div>
             <span className="status-line">
               <Check size={15} /> Identity verified
             </span>
           </div>
           <div className="detail-row">
+            <span>Email Address</span>
+            <strong>{userData?.email || "pranav.varshney@example.com"}</strong>
+          </div>
+          <div className="detail-row">
             <span>Registered mobile</span>
-            <strong>+91 98•••••721</strong>
+            <strong>{userData?.phone || "+91 98765 43210"}</strong>
+          </div>
+          <div className="detail-row">
+            <span>Bank Account</span>
+            <strong>{userData?.bankAccount || "HDFC Bank ··· 9102"}</strong>
           </div>
           <div className="detail-row">
             <span>Login security</span>
@@ -441,6 +444,12 @@ function DataView({
 }
 
 function Claims() {
+  const { data: claims, loading, submitClaim } = useClaimsData();
+  const [submitting, setSubmitting] = useState(false);
+  const [amountInput, setAmountInput] = useState("50000");
+  const [claimTypeSelect, setClaimTypeSelect] = useState("Partial Withdrawal / Illness");
+  const [message, setMessage] = useState("");
+
   const steps = [
     "Eligibility check",
     "Amount calculator",
@@ -448,6 +457,21 @@ function Claims() {
     "Review",
     "Submit",
   ];
+
+  const handleSubmitNewClaim = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    const res = await submitClaim({
+      claimType: claimTypeSelect,
+      amount: amountInput,
+      formType: "Form 31",
+    });
+    setSubmitting(false);
+    if (res.success) {
+      setMessage("New claim submitted successfully to backend!");
+    }
+  };
+
   return (
     <>
       <div className="page-intro">
@@ -465,7 +489,7 @@ function Claims() {
           <div>
             <h3>Start a new claim</h3>
             <p>
-              We will guide you through each step. It usually takes 5 minutes.
+              Select your claim purpose and submit your request directly to the server.
             </p>
           </div>
           <span className="help-badge">
@@ -480,43 +504,75 @@ function Claims() {
             </div>
           ))}
         </div>
-        <div className="eligibility">
-          <div className="success-icon">
-            <Check size={20} />
+        <form onSubmit={handleSubmitNewClaim} style={{ marginTop: "20px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "16px" }}>
+            <div>
+              <label style={{ fontSize: "11px", color: "var(--muted)", display: "block", marginBottom: "6px" }}>
+                Claim Type
+              </label>
+              <select
+                value={claimTypeSelect}
+                onChange={(e) => setClaimTypeSelect(e.target.value)}
+                style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid var(--line)" }}
+              >
+                <option>Partial Withdrawal / Illness</option>
+                <option>House Construction Advance</option>
+                <option>Marriage / Education Advance</option>
+                <option>Full PF Settlement (Form 19)</option>
+              </select>
+            </div>
+            <div>
+              <label style={{ fontSize: "11px", color: "var(--muted)", display: "block", marginBottom: "6px" }}>
+                Requested Amount (₹)
+              </label>
+              <input
+                type="number"
+                value={amountInput}
+                onChange={(e) => setAmountInput(e.target.value)}
+                style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid var(--line)" }}
+              />
+            </div>
           </div>
-          <div>
-            <strong>You are eligible to claim</strong>
-            <p>Based on your current employment status and service history.</p>
+          <Button icon={submitting ? Loader2 : ChevronRight} disabled={submitting}>
+            {submitting ? "Submitting to Backend..." : "Submit Claim Request"}
+          </Button>
+        </form>
+        {message && (
+          <div className="inline-message" style={{ marginTop: "16px" }}>
+            <Check size={15} /> {message}
           </div>
-          <Button icon={ChevronRight}>Continue</Button>
-        </div>
+        )}
       </section>
       <section className="panel claim-status">
         <div className="section-heading">
           <div>
-            <div className="eyebrow">Already submitted</div>
-            <h2>Track a claim</h2>
+            <div className="eyebrow">Submitted Claims</div>
+            <h2>Track claims</h2>
           </div>
-          <span className="status-pill in-progress">In progress</span>
+          <span className="status-pill in-progress">
+            {loading ? "Loading..." : `${claims?.length || 0} active`}
+          </span>
         </div>
-        <div className="claim-row">
-          <div>
-            <strong>Advance claim · #EPF24071892</strong>
-            <p>Submitted 18 Jul 2024 · ₹24,000</p>
+        {claims?.map((claim) => (
+          <div className="claim-row" key={claim.id}>
+            <div>
+              <strong>{claim.claimType} · #{claim.id}</strong>
+              <p>Submitted {claim.dateSubmitted} · {claim.amount}</p>
+            </div>
+            <div className="mini-progress">
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+            <strong className="estimated">
+              Status: {claim.status}
+              <br />
+              <b>{claim.dateProcessed ? `Done ${claim.dateProcessed}` : "In Progress"}</b>
+            </strong>
+            <ChevronRight size={18} />
           </div>
-          <div className="mini-progress">
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
-          <strong className="estimated">
-            Estimated completion
-            <br />
-            <b>12 Aug 2024</b>
-          </strong>
-          <ChevronRight size={18} />
-        </div>
+        ))}
       </section>
     </>
   );
@@ -567,13 +623,22 @@ function Transfer() {
 }
 
 function Kyc() {
-  const items: [string, string, boolean][] = [
-    ["Aadhaar", "Verified", true],
-    ["PAN", "Verified", true],
-    ["Bank account", "Verified", true],
-    ["Email address", "Verified", true],
-    ["Address", "Action needed", false],
-  ];
+  const { data: kycItems, updateKyc } = useKycData();
+  const [updating, setUpdating] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const handleUpdate = async (docType: string) => {
+    setUpdating(true);
+    const res = await updateKyc({
+      documentType: docType,
+      documentNumber: `UPD-${Math.floor(1000 + Math.random() * 9000)}`,
+    });
+    setUpdating(false);
+    if (res.success) {
+      setMessage(`Verification requested for ${docType}`);
+    }
+  };
+
   return (
     <>
       <div className="page-intro">
@@ -595,25 +660,46 @@ function Kyc() {
             <h3>
               90<span>%</span>
             </h3>
-            <p>Almost there. One detail needs your attention.</p>
+            <p>Almost there. Verified items sync with backend servers.</p>
           </div>
           <div className="progress-circle">90%</div>
         </div>
         <div className="kyc-list">
-          {items.map(([name, status, done]) => (
-            <div className="kyc-row" key={name}>
-              <div className={`kyc-check ${done ? "done" : "pending"}`}>
-                {done ? <Check size={16} /> : <Pencil size={14} />}
+          {kycItems?.map((item) => {
+            const isDone = item.status === "Verified";
+            return (
+              <div className="kyc-row" key={item.id}>
+                <div className={`kyc-check ${isDone ? "done" : "pending"}`}>
+                  {isDone ? <Check size={16} /> : <Pencil size={14} />}
+                </div>
+                <div>
+                  <strong>{item.documentType}</strong>
+                  <div style={{ fontSize: "11px", color: "var(--muted)" }}>
+                    {item.documentNumber}
+                  </div>
+                </div>
+                <span className={isDone ? "verified-text" : "pending-text"}>
+                  {item.status}
+                </span>
+                {!isDone && (
+                  <Button
+                    variant="secondary"
+                    disabled={updating}
+                    onClick={() => handleUpdate(item.documentType)}
+                  >
+                    {updating ? "Syncing..." : "Update"}
+                  </Button>
+                )}
+                <ChevronRight size={16} />
               </div>
-              <strong>{name}</strong>
-              <span className={done ? "verified-text" : "pending-text"}>
-                {status}
-              </span>
-              {!done && <Button variant="secondary">Update</Button>}
-              <ChevronRight size={16} />
-            </div>
-          ))}
+            );
+          })}
         </div>
+        {message && (
+          <div className="inline-message" style={{ marginTop: "16px" }}>
+            <Check size={15} /> {message}
+          </div>
+        )}
       </section>
     </>
   );
