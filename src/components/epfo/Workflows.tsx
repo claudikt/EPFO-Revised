@@ -504,16 +504,17 @@ function Claims() {
             </div>
           ))}
         </div>
-        <form onSubmit={handleSubmitNewClaim} style={{ marginTop: "20px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "16px" }}>
-            <div>
-              <label style={{ fontSize: "11px", color: "var(--muted)", display: "block", marginBottom: "6px" }}>
+        <form onSubmit={handleSubmitNewClaim} className="claims-form">
+          <div className="form-row-grid">
+            <div className="form-field-item">
+              <label htmlFor="claim-type-select" className="form-field-label">
                 Claim Type
               </label>
               <select
+                id="claim-type-select"
                 value={claimTypeSelect}
                 onChange={(e) => setClaimTypeSelect(e.target.value)}
-                style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid var(--line)" }}
+                className="form-control-select"
               >
                 <option>Partial Withdrawal / Illness</option>
                 <option>House Construction Advance</option>
@@ -521,15 +522,16 @@ function Claims() {
                 <option>Full PF Settlement (Form 19)</option>
               </select>
             </div>
-            <div>
-              <label style={{ fontSize: "11px", color: "var(--muted)", display: "block", marginBottom: "6px" }}>
+            <div className="form-field-item">
+              <label htmlFor="claim-amount-input" className="form-field-label">
                 Requested Amount (₹)
               </label>
               <input
+                id="claim-amount-input"
                 type="number"
                 value={amountInput}
                 onChange={(e) => setAmountInput(e.target.value)}
-                style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid var(--line)" }}
+                className="form-control-input"
               />
             </div>
           </div>
@@ -538,7 +540,7 @@ function Claims() {
           </Button>
         </form>
         {message && (
-          <div className="inline-message" style={{ marginTop: "16px" }}>
+          <div className="inline-message margin-top-16">
             <Check size={15} /> {message}
           </div>
         )}

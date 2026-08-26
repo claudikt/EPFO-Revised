@@ -7,6 +7,7 @@ import {
   ChevronRight,
   LayoutDashboard,
   LockKeyhole,
+  LogOut,
   Menu,
   Search,
   ShieldCheck,
@@ -233,12 +234,14 @@ export function Sidebar({
   open,
   close,
   unreadCount,
+  onLogout,
 }: {
   active: View;
   setActive: (view: View) => void;
   open: boolean;
   close: () => void;
   unreadCount: number;
+  onLogout?: () => void;
 }) {
   const { data: user } = useUserProfile();
 
@@ -305,6 +308,15 @@ export function Sidebar({
         <button className="profile-link" onClick={() => setActive("profile")}>
           <UserRound size={17} /> Profile & security <ChevronRight size={15} />
         </button>
+        {onLogout && (
+          <button
+            className="profile-link"
+            style={{ color: "#e74c3c", marginTop: "6px" }}
+            onClick={onLogout}
+          >
+            <LogOut size={17} /> Sign Out <ChevronRight size={15} />
+          </button>
+        )}
       </div>
     </aside>
   );

@@ -13,10 +13,24 @@ import { AppHeader, Sidebar } from "./navigation";
 import { Dashboard } from "./Dashboard";
 import { WorkflowView } from "./Workflows";
 import { Footer } from "./Footer";
+import { Login } from "./Login";
 import type { View } from "./types";
 import { Icon } from "./ui";
+
 function EpfoApp() {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [authChecked, setAuthChecked] = useState<boolean>(false);
   const [active, setActive] = useState<View>("dashboard");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const token = localStorage.getItem("epfo_session_token");
+      if (token) {
+        setIsAuthenticated(true);
+      }
+      setAuthChecked(true);
+    }
+  }, []);
 
   useEffect(() => {
     const initialView = viewFromHash();
@@ -39,12 +53,36 @@ function EpfoApp() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(3);
   const isDashboard = active === "dashboard";
+
   const navigate = (view: View) => {
     setActive(view);
     if (typeof window !== "undefined") {
       window.history.pushState({ view }, "", `#${view}`);
     }
   };
+
+  const handleLoginSuccess = (token: string) => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("epfo_session_token", token);
+    }
+    setIsAuthenticated(true);
+  };
+
+  const handleLogout = () => {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("epfo_session_token");
+    }
+    setIsAuthenticated(false);
+  };
+
+  if (!authChecked) {
+    return null;
+  }
+
+  if (!isAuthenticated) {
+    return <Login onLoginSuccess={handleLoginSuccess} />;
+  }
+
   return (
     <div className="app-shell">
       <Sidebar
@@ -53,6 +91,7 @@ function EpfoApp() {
         open={menuOpen}
         close={() => setMenuOpen(false)}
         unreadCount={unreadCount}
+        onLogout={handleLogout}
       />
       <main className="main-content">
         <AppHeader
