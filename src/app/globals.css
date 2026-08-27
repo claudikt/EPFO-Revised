@@ -491,6 +491,7 @@ button {
   justify-content: center;
   padding: 26px 32px;
   color: white;
+  margin-bottom: 20px;
 }
 .hero-balance:after {
   content: "";
@@ -1836,6 +1837,7 @@ button {
     padding: 20px 18px;
     flex-direction: column !important;
     gap: 8px;
+    margin-bottom: 20px !important;
   }
   .balance-value {
     font-size: 26px;
