@@ -246,7 +246,9 @@ export function Sidebar({
   const { data: user } = useUserProfile();
 
   return (
-    <aside className={`sidebar ${open ? "sidebar-open" : ""}`}>
+    <>
+      {open && <div className="sidebar-backdrop" onClick={close} />}
+      <aside className={`sidebar ${open ? "sidebar-open" : ""}`}>
       <div className="brand">
         <div className="brand-mark">
           <ShieldCheck size={24} />
@@ -305,19 +307,28 @@ export function Sidebar({
           <LockKeyhole size={15} /> Secure session{" "}
           <span className="online-dot" />
         </div>
-        <button className="profile-link" onClick={() => setActive("profile")}>
+        <button
+          className="profile-link"
+          onClick={() => {
+            setActive("profile");
+            close();
+          }}
+        >
           <UserRound size={17} /> Profile & security <ChevronRight size={15} />
         </button>
         {onLogout && (
           <button
-            className="profile-link"
-            style={{ color: "#e74c3c", marginTop: "6px" }}
-            onClick={onLogout}
+            className="profile-link sign-out-btn"
+            onClick={() => {
+              onLogout();
+              close();
+            }}
           >
             <LogOut size={17} /> Sign Out <ChevronRight size={15} />
           </button>
         )}
       </div>
     </aside>
-  );
+  </>
+);
 }

@@ -1737,39 +1737,64 @@ button {
     opacity: 0.55;
   }
 }
-@media (max-width: 720px) {
+.sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 1024px) {
   body {
     font-size: 13px;
     padding-bottom: 65px;
   }
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 27, 43, 0.65);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 999;
+  }
   .sidebar {
     position: fixed;
-    z-index: 10;
+    z-index: 1000;
     inset: 0 auto 0 0;
+    width: 280px;
+    max-width: 85vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     transform: translateX(-100%);
-    transition: transform 0.2s ease;
-    box-shadow: 10px 0 30px rgba(7, 27, 43, 0.18);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.35);
   }
   .sidebar-open {
     transform: translateX(0);
   }
   .close-sidebar {
-    display: block;
+    display: grid;
+    place-items: center;
   }
   .main-content {
-    padding: 0 16px 270px;
+    padding: 0 16px 100px;
     width: 100%;
   }
   .app-header {
     height: 75px;
   }
   .mobile-menu {
-    display: grid;
-    width: 34px;
-    height: 34px;
+    display: grid !important;
+    width: 36px;
+    height: 36px;
     border: 1px solid var(--line);
-    border-radius: 7px;
-    margin-right: 10px;
+    border-radius: 8px;
+    margin-right: 12px;
+    background: white;
+    place-items: center;
+    color: var(--navy);
   }
   .app-header > div:first-of-type {
     flex: 1;
@@ -2284,10 +2309,64 @@ button {
 }
 
 @media (max-width: 900px) {
+  .login-page {
+    padding: 20px 14px;
+    align-items: flex-start;
+  }
   .login-wrapper-inner {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 24px;
     max-width: 480px;
+  }
+  .login-form-container {
+    order: 1; /* Member Sign In Card comes FIRST on mobile */
+  }
+  .login-hero {
+    order: 2; /* Hero information SECOND below the form */
+    gap: 20px;
+  }
+  .hero-brand {
+    gap: 12px;
+  }
+  .hero-logo-box {
+    width: 44px;
+    height: 44px;
+  }
+  .hero-title {
+    font-size: 24px;
+  }
+  .hero-subtitle {
+    font-size: 11px;
+  }
+  .hero-features {
+    padding: 16px 14px;
+    gap: 12px;
+  }
+  .hero-footer-stats {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .login-glass-card {
+    padding: 24px 18px;
+    border-radius: 18px;
+  }
+  .captcha-container {
+    grid-template-columns: 130px 1fr;
+    gap: 8px;
+  }
+  .captcha-container input {
+    padding: 10px 10px;
+    font-size: 13px;
+    letter-spacing: 2px;
+  }
+}
+
+@media (max-width: 400px) {
+  .login-glass-card {
+    padding: 20px 14px;
+  }
+  .captcha-container {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -2926,6 +3005,33 @@ button {
 
 .notification-row:hover {
   background: #f7faf9;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 18px;
+  padding-bottom: 24px;
+  flex-shrink: 0;
+}
+
+.sign-out-btn {
+  color: #ff6b6b !important;
+  background: rgba(231, 76, 60, 0.14) !important;
+  border: 1px solid rgba(231, 76, 60, 0.3) !important;
+  border-radius: 9px !important;
+  padding: 10px 14px !important;
+  margin-top: 8px !important;
+  font-weight: 600 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  transition: all 0.2s ease !important;
+}
+
+.sign-out-btn:hover {
+  background: rgba(231, 76, 60, 0.25) !important;
+  color: #ffffff !important;
 }
 
 
