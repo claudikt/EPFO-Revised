@@ -2310,20 +2310,20 @@ button {
 
 @media (max-width: 900px) {
   .login-page {
-    padding: 20px 14px;
+    padding: 16px 12px;
     align-items: flex-start;
   }
   .login-wrapper-inner {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 20px;
     max-width: 480px;
   }
   .login-form-container {
-    order: 1; /* Member Sign In Card comes FIRST on mobile */
+    order: 1; /* Sign In Card FIRST on phone screens */
   }
   .login-hero {
-    order: 2; /* Hero information SECOND below the form */
-    gap: 20px;
+    order: 2; /* Hero info SECOND below the form */
+    gap: 16px;
   }
   .hero-brand {
     gap: 12px;
@@ -2333,7 +2333,7 @@ button {
     height: 44px;
   }
   .hero-title {
-    font-size: 24px;
+    font-size: 22px;
   }
   .hero-subtitle {
     font-size: 11px;
@@ -2343,30 +2343,68 @@ button {
     gap: 12px;
   }
   .hero-footer-stats {
-    flex-wrap: wrap;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+  }
+  .hero-footer-stats .divider-vertical {
+    display: none;
   }
   .login-glass-card {
-    padding: 24px 18px;
+    padding: 22px 16px;
     border-radius: 18px;
-  }
-  .captcha-container {
-    grid-template-columns: 130px 1fr;
-    gap: 8px;
-  }
-  .captcha-container input {
-    padding: 10px 10px;
-    font-size: 13px;
-    letter-spacing: 2px;
   }
 }
 
-@media (max-width: 400px) {
-  .login-glass-card {
-    padding: 20px 14px;
+@media (max-width: 640px) {
+  .card-top-header {
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .card-top-header h2 {
+    font-size: 20px;
   }
   .captcha-container {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+  .captcha-canvas-wrap {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #eef5f4;
+    border-radius: 10px;
+    padding: 6px 12px;
+  }
+  .captcha-canvas {
+    flex: 1;
+    max-width: 150px;
+  }
+  .captcha-container input {
+    width: 100%;
+    text-align: center;
+    letter-spacing: 4px;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 12px;
+  }
+  .card-footer-links {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+  .card-footer-links a {
+    justify-content: center;
+  }
+  .login-legal-bar {
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
   }
 }
 
